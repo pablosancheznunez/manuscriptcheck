@@ -1,0 +1,29 @@
+Effects of sleep on recall: an invented example
+
+Abstract
+We tested whether sleep improves recall. The colossal information was analysed with profound learning.
+
+Methods
+Participants were randomised. Analyses used R version 4.3.2 (R Core Team, 2023) and the lme4 package. Figures were drawn with ggplot2. Some models were fitted in SPSS.
+
+Results
+Recall improved.
+
+Data availability
+The data are available at https://osf.io/abcde/.
+
+Funding
+This work was funded by the European Research Council (grant 101012345).
+
+Competing interests
+The authors declare no competing interests.
+
+Author contributions
+J.S.: Conceptualization, Methodology, Writing - original draft. M.L.: Formal analysis, Writing - review & editing.
+
+Use of AI
+We used ChatGPT (OpenAI) to improve the language of the manuscript. The authors reviewed and edited the text and take full responsibility.
+
+References
+Hirsch, J. E. (2005). An index to quantify an individual's scientific research output. Proceedings of the National Academy of Sciences, 102(46), 16569-16572. https://doi.org/10.1073/pnas.0507655102
+Thornbury, K. (2019). Citation drift in open repositories. Journal of Informetric Practice, 14, 233-251.

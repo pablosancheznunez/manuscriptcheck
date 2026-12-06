@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use manuscriptcheck, please cite it as below."
+type: software
+title: "manuscriptcheck: pre-submission integrity checks for scientific manuscripts"
+version: 0.1.0
+authors:
+  - family-names: "Sánchez-Núñez"
+    given-names: "Pablo"
+    orcid: "https://orcid.org/0000-0001-7845-9506"
+repository-code: "https://github.com/pablosancheznunez/manuscriptcheck"
+license: MIT
+keywords:
+  - research integrity
+  - metascience
+  - manuscripts
+  - peer review
+  - open science
+  - R

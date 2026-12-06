@@ -1,0 +1,28 @@
+Package: manuscriptcheck
+Title: Pre-Submission Integrity Checks for Scientific Manuscripts
+Version: 0.1.0
+Authors@R:
+    person("Pablo", "Sánchez-Núñez", email = "psancheznunez@outlook.com",
+           role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0001-7845-9506"))
+Description: Runs a set of descriptive checks on one scientific manuscript (plain
+    text, Markdown, HTML, JATS XML, Word or PDF) and gathers them into a
+    single report: disclosure statements, open science practices, declared
+    use of artificial intelligence, software mentions and their citation,
+    author contributions in the CRediT taxonomy, problematic phrases,
+    alternative text of figures and, optionally, verification of the
+    reference list against bibliographic catalogues. Each check is carried
+    out by a specialised package when it is installed and is skipped, with
+    the reason, when it is not. Every finding carries a status and, where
+    relevant, a level of evidence; the report never adds findings up into a
+    score. Includes a 'shiny' interface.
+License: MIT + file LICENSE
+URL: https://github.com/pablosancheznunez/manuscriptcheck
+BugReports: https://github.com/pablosancheznunez/manuscriptcheck/issues
+Depends: R (>= 4.1.0)
+Imports: stats, tools, utils
+Suggests: pdftools, shiny, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+RoxygenNote: 7.3.1
+Roxygen: list(markdown = TRUE)

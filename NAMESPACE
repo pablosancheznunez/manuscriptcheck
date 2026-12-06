@@ -1,0 +1,12 @@
+# Generated from the roxygen comments: do not edit by hand
+
+S3method("[",mc_report)
+S3method(print,mc_manuscript)
+S3method(print,mc_report)
+export(mc_app)
+export(mc_check)
+export(mc_checks)
+export(mc_collect_references)
+export(mc_read)
+export(mc_report)
+export(mc_summary)
