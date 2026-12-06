@@ -131,10 +131,9 @@ The checks rely on headings and wording. Statements under unusual headings
 or inside the acknowledgements may be missed, and text extracted from PDF
 files is less reliable than source formats. Reference verification covers
 what Crossref and OpenAlex index, so books, grey literature, recent works
-and non-English sources are often not found. The combined report has not
-yet been validated against manually assessed manuscripts; until it is, it
-is a screening aid for people who read the manuscript, not a substitute
-for them.
+and non-English sources are often not found. The report is therefore a
+screening aid for people who read the manuscript, not a substitute for
+them.
 
 # AI usage disclosure
 

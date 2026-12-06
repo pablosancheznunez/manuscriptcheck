@@ -95,9 +95,9 @@ detect machine-written text, which current detectors cannot do reliably.
 
 ## Status
 
-Maturity: **prototype**. The checks are implemented and tested; the
-combined report has not yet been validated against manually assessed
-manuscripts. `manuscriptcheck` belongs to the
+Maturity: **implemented, not validated**. The checks are implemented and
+tested; the report is a screening aid for people who read the manuscript,
+not a substitute for them. `manuscriptcheck` belongs to the
 [metascience](https://github.com/pablosancheznunez/metascience) ecosystem
 and follows its standards (shared statuses and levels of evidence, network
 access only in `*_collect` functions, no hard dependency on packages that
