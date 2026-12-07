@@ -37,6 +37,7 @@ app_ui <- function() {
         shiny::fileInput("file", "Manuscript", accept = c(".txt", ".md", ".qmd", ".Rmd", ".html", ".htm", ".xml",
                                                           ".nxml", ".docx", ".pdf")),
         shiny::checkboxInput("sample", "Use the sample manuscript instead", value = FALSE),
+        shiny::fileInput("contributors", "Contributors table (tenzing, optional)", accept = c(".csv", ".tsv")),
         shiny::checkboxGroupInput("checks", "Checks", choices = choices,
                                   selected = ch$id[ch$installed & !ch$online]),
         shiny::checkboxInput("online", "Verify references in Crossref and OpenAlex (needs the internet)", FALSE),
@@ -80,7 +81,12 @@ app_server <- function(input, output, session) {
         refs <- mc_collect_references(ms, mailto = mail)
       })
     }
-    mc_check(ms, checks = input$checks, references = refs)
+    contrib <- if (!is.null(input$contributors)) {
+      p <- file.path(dirname(input$contributors$datapath), input$contributors$name)
+      file.copy(input$contributors$datapath, p, overwrite = TRUE)
+      p
+    }
+    mc_check(ms, checks = input$checks, references = refs, contributors = contrib)
   })
 
   output$manuscript <- shiny::renderUI({

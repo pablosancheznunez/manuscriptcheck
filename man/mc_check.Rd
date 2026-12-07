@@ -3,7 +3,7 @@
 \alias{mc_check}
 \title{Check a manuscript}
 \usage{
-mc_check(x, checks = check_table$id, references = NULL)
+mc_check(x, checks = check_table$id, references = NULL, contributors = NULL)
 }
 \arguments{
 \item{x}{An \code{mc_manuscript} from \code{\link[=mc_read]{mc_read()}}, or a path to a manuscript.}
@@ -11,6 +11,11 @@ mc_check(x, checks = check_table$id, references = NULL)
   Defaults to all of them.}
 \item{references}{Verified references from \code{\link[=mc_collect_references]{mc_collect_references()}},
   needed by the \code{references} check.}
+\item{contributors}{Optional 'tenzing' contributors table of the team
+  (a path to a CSV file or a data frame). The \code{credit} check then also
+  compares the contribution statement with it and reports, for each
+  author, the roles that only one of them records. Needs 'contribroles'
+  0.1.0 or later with \code{credit_from_tenzing()}.}
 }
 \value{
 An object of class \code{mc_report}: a data frame with one row per

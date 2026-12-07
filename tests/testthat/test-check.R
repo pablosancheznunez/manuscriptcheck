@@ -105,6 +105,35 @@ test_that("findings of each package are translated into one report", {
   expect_true(all(is.na(r$evidence_level[r$check != "tortured_phrases"])))
 })
 
+test_that("the contribution statement is compared with a tenzing table", {
+  with_fakes()
+  fakes$credit_from_tenzing <- function(x) data.frame(author = c("Jo Smith", "Mo Lee"), role = "Software")
+  fakes$credit_compare <- function(statement, reference) {
+    data.frame(author = c("Jo Smith", "Jo Smith", "Mo Lee", "Al Ray"),
+               role = c("Conceptualization", "Software", "Software", "Methodology"),
+               in_statement = c(TRUE, FALSE, TRUE, FALSE), in_reference = c(FALSE, TRUE, TRUE, TRUE),
+               status = c("statement only", "reference only", "both", "reference only"), stringsAsFactors = FALSE)
+  }
+  local_mocked_bindings(fn = function(pkg, name) fakes[[name]], has_tenzing = function() TRUE)
+  r <- mc_check(sample_ms(), checks = "credit", contributors = "team.csv")
+  v <- r[grepl("contributors table", r$item), ]
+  expect_equal(v$item, c("Jo Smith (vs contributors table)", "Al Ray (vs contributors table)"))
+  expect_equal(v$finding[1], paste("In the statement only: Conceptualization.",
+                                   "In the contributors table only: Software."))
+  expect_equal(v$finding[2], "Not in the statement. In the contributors table only: Methodology.")
+
+  fakes$credit_compare <- function(statement, reference) {
+    data.frame(author = "Jo Smith", role = "Software", in_statement = TRUE, in_reference = TRUE, status = "both")
+  }
+  local_mocked_bindings(fn = function(pkg, name) fakes[[name]])
+  r <- mc_check(sample_ms(), checks = "credit", contributors = "team.csv")
+  expect_match(r$finding[r$item == "Contributors table"], "same authors and roles")
+
+  local_mocked_bindings(has_tenzing = function() FALSE)
+  r <- mc_check(sample_ms(), checks = "credit", contributors = "team.csv")
+  expect_match(attr(r, "checks")$reason, "newer version of 'contribroles'")
+})
+
 test_that("figures are audited in HTML manuscripts", {
   with_fakes()
   r <- mc_check(system.file("extdata", "sample_manuscript.html", package = "manuscriptcheck"), checks = "figures")
@@ -198,6 +227,18 @@ test_that("the app is built when shiny is installed", {
   skip_if_not_installed("shiny")
   app <- mc_app()
   expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("the real contribroles compares the sample with a tenzing table", {
+  skip_if_not_installed("contribroles")
+  skip_if_not("credit_from_tenzing" %in% getNamespaceExports("contribroles"))
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("Firstname,Surname,Conceptualization,Methodology,Formal analysis,Writing - original draft",
+               "Jane,Smith,TRUE,TRUE,FALSE,TRUE", "Mark,Lopez,FALSE,FALSE,TRUE,FALSE"), f)
+  r <- mc_check(sample_ms(), checks = "credit", contributors = f)
+  v <- r[grepl("contributors table", r$item), ]
+  expect_equal(v$item, "Mark Lopez (vs contributors table)")
+  expect_match(v$finding, "In the statement only: Writing \u2013 review & editing")
 })
 
 test_that("the real packages give a report on the sample", {

@@ -53,6 +53,15 @@ mc_report(report, "manuscript-check.html")    # self-contained HTML report
 mc_app()                                      # the same in the browser (needs shiny)
 ```
 
+If the team records contributions in a
+[tenzing](https://github.com/marton-balazs-kovacs/tenzing) contributors
+table, the `credit` check also compares the manuscript's statement with it
+and lists, for each author, the roles that only one of them records:
+
+```r
+mc_check(ms, contributors = "contributors.csv")
+```
+
 A sample manuscript (invented) is included:
 
 ```r

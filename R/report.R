@@ -16,6 +16,11 @@
 #'   Defaults to all of them.
 #' @param references Verified references from [mc_collect_references()],
 #'   needed by the `references` check.
+#' @param contributors Optional 'tenzing' contributors table of the team
+#'   (a path to a CSV file or a data frame). The `credit` check then also
+#'   compares the contribution statement with it and reports, for each
+#'   author, the roles that only one of them records. Needs 'contribroles'
+#'   0.1.0 or later with `credit_from_tenzing()`.
 #' @return An object of class `mc_report`: a data frame with one row per
 #'   finding and the columns `check`, `item` (what the finding is about:
 #'   a statement, a software, an author, a reference), `status`,
@@ -31,7 +36,7 @@
 #' r
 #' attr(r, "checks")[, c("check", "ran", "reason")]
 #' @export
-mc_check <- function(x, checks = check_table$id, references = NULL) {
+mc_check <- function(x, checks = check_table$id, references = NULL, contributors = NULL) {
   ms <- as_manuscript(x)
   bad <- setdiff(checks, check_table$id)
   if (length(bad)) stop("Unknown checks: ", paste(bad, collapse = ", "), ". See mc_checks().", call. = FALSE)
@@ -46,6 +51,7 @@ mc_check <- function(x, checks = check_table$id, references = NULL) {
       reason <- "References are verified online by mc_collect_references(); pass its result as `references`."
     } else {
       res <- tryCatch(if (id == "references") run_references(ms, references)
+                      else if (id == "credit") run_credit(ms, contributors)
                       else get(paste0("run_", id), mode = "function")(ms),
                       error = function(e) {
                         reason <<- paste0("The check failed: ", conditionMessage(e))

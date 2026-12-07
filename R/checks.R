@@ -147,7 +147,7 @@ run_software <- function(ms) {
 credit_heading <- paste0("author(?:s'?|'s)? contributions?|contributions?|contributorship|credit(?: author)? statement|",
                          "author statement|contribuci(?:o|\\x{f3})n de (?:los )?autores")
 
-run_credit <- function(ms) {
+run_credit <- function(ms, contributors = NULL) {
   s <- find_section(ms$lines, credit_heading)
   if (is.na(s)) {
     return(finding("credit", "Contribution statement", "absent_in_sources",
@@ -164,6 +164,39 @@ run_credit <- function(ms) {
     deg <- if ("degree" %in% names(r)) ifelse(is.na(r$degree), "", paste0(" (", r$degree, ")")) else ""
     finding("credit", if (is.na(a)) "Unnamed author" else a, "reported",
             paste0(nrow(r), " role(s): ", paste0(r$role, deg, collapse = "; "), "."), evidence = s)
+  })
+  out <- do.call(rbind, rows)
+  if (!is.null(contributors)) out <- rbind(out, compare_contributors(x, contributors))
+  out
+}
+
+has_tenzing <- function() "credit_from_tenzing" %in% getNamespaceExports("contribroles")
+
+# Compares the statement with the team's tenzing contributors table.
+compare_contributors <- function(x, contributors) {
+  if (!has_tenzing()) {
+    stop("Comparing with a contributors table needs a newer version of 'contribroles'.", call. = FALSE)
+  }
+  ref <- fn("contribroles", "credit_from_tenzing")(contributors)
+  if (!nrow(ref)) {
+    return(finding("credit", "Contributors table", "unverifiable", "The contributors table records no roles."))
+  }
+  cmp <- fn("contribroles", "credit_compare")(x, ref)
+  diff <- cmp[cmp$status != "both", , drop = FALSE]
+  if (!nrow(diff)) {
+    return(finding("credit", "Contributors table", "reported",
+                   "The statement records the same authors and roles as the contributors table."))
+  }
+  rows <- lapply(unique(diff$author), function(a) {
+    d <- diff[diff$author == a, , drop = FALSE]
+    st_only <- d$role[d$status == "statement only"]
+    ref_only <- d$role[d$status == "reference only"]
+    msg <- paste0(
+      if (!any(cmp$author == a & cmp$in_statement)) "Not in the statement. "
+      else if (!any(cmp$author == a & cmp$in_reference)) "Not in the contributors table. ",
+      if (length(st_only)) paste0("In the statement only: ", paste(st_only, collapse = "; "), ". "),
+      if (length(ref_only)) paste0("In the contributors table only: ", paste(ref_only, collapse = "; "), "."))
+    finding("credit", paste0(a, " (vs contributors table)"), "reported", trimws(msg))
   })
   do.call(rbind, rows)
 }
