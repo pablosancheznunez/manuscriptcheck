@@ -93,11 +93,32 @@ detect machine-written text, which current detectors cannot do reliably.
   grey literature, very recent works and non-English sources are often
   missing, so a reference that is not found needs checking by hand.
 
+## Validation
+
+`validation/validate.R` runs the checks on 100 research articles published
+in PLOS ONE in 2024 (random sample, JATS XML from Europe PMC) and compares
+them with the structured metadata that the publisher deposits. Full
+results are in `validation/results.md`.
+
+| Item | Result |
+|---|---|
+| Data availability, funding, competing interests and contribution statements found | 93/93 articles each (100%) |
+| Funded or not, against the funders tagged in the metadata | 42/45 agree (93%); of the 3 disagreements, 2 are inconsistencies in the metadata itself |
+| No competing interests declared | 91/93 agree (98%); 2 short statements ("None reported") classed as unclear |
+| CRediT roles of each author | 1109/1109 roles of 241 authors read exactly |
+| Tortured phrases in published articles (false positives) | 0 in 100 articles |
+| Real references verified (DOI removed) | 76/100; the other 24 were `discrepant` (7) or `not_found` (17), which is why a reference that is not found needs checking by hand |
+| Fabricated references (real reference with another title) verified | 0/100 |
+
+The validation covers one journal and one year, in which the statements
+come from submission forms; free-form statements in other journals vary
+more. See the limits in `validation/results.md`.
+
 ## Status
 
-Maturity: **implemented, not validated**. The checks are implemented and
-tested; the report is a screening aid for people who read the manuscript,
-not a substitute for them. `manuscriptcheck` belongs to the
+Maturity: **implemented**. The checks are implemented, tested and
+validated as described above; the report is a screening aid for people who
+read the manuscript, not a substitute for them. `manuscriptcheck` belongs to the
 [metascience](https://github.com/pablosancheznunez/metascience) ecosystem
 and follows its standards (shared statuses and levels of evidence, network
 access only in `*_collect` functions, no hard dependency on packages that

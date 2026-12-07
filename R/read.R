@@ -63,8 +63,14 @@ mc_read <- function(path = NULL, text = NULL) {
   lines <- squish(gsub("\u00a0", " ", lines, fixed = TRUE))
   if (format == "markdown") lines <- sub("^#+\\s*", "", gsub("\\*\\*|__", "", lines))
   lines <- lines[nzchar(lines)]
-  split <- split_references(lines)
-  if (is.null(refs)) refs <- split$references
+  if (length(refs)) {
+    # JATS gives the reference list apart; a leftover heading is dropped so
+    # that nothing after it is taken for references.
+    split <- list(body = lines[!grepl(ref_heading, trimws(lines), ignore.case = TRUE, perl = TRUE)])
+  } else {
+    split <- split_references(lines)
+    refs <- split$references
+  }
   structure(list(title = title %||% (lines[1] %||% NA_character_), lines = split$body, references = refs,
                  format = format, path = path, md5 = md5), class = "mc_manuscript")
 }
@@ -125,15 +131,68 @@ jats_refs <- function(raw) {
 markup_lines <- function(raw, format) {
   x <- gsub("(?is)<(script|style|head|noscript)[^>]*>.*?</\\1>", " ", raw, perl = TRUE)
   x <- gsub("(?s)<!--.*?-->", " ", x, perl = TRUE)
+  statements <- character()
   if (format == "jats") {
+    # Peer review reports and decision letters published with the article
+    # are not part of the manuscript.
+    x <- gsub("(?s)<sub-article.*?</sub-article>", " ", x, perl = TRUE)
     x <- gsub("(?s)<ref-list.*?</ref-list>", "\n", x, perl = TRUE)
-    x <- gsub("(?s)<front>.*?<abstract", "<front><abstract", x, perl = TRUE)
+    front <- regmatches(x, regexpr("(?s)<front>.*?</front>", x, perl = TRUE))
+    if (length(front)) {
+      statements <- jats_statements(front)
+      abstracts <- regmatches(front, gregexpr("(?s)<abstract[^>]*>.*?</abstract>", front, perl = TRUE))[[1]]
+      x <- sub("(?s)<front>.*?</front>", paste0("<front>", paste(abstracts, collapse = " "), "</front>"), x,
+               perl = TRUE)
+    }
   }
   x <- gsub("[\r\n\t]+", " ", x)
   blocks <- paste0("(?i)</?(?:p|h[1-6]|title|li|tr|div|section|sec|caption|fig|table-wrap|br|label|",
                    "abstract|back|ack|fn|notes|blockquote|ul|ol|table|article-title|figure|figcaption)\\b[^>]*>")
   x <- gsub(blocks, "\n", x, perl = TRUE)
-  strip_tags(unlist(strsplit(x, "\n", fixed = TRUE)))
+  c(strip_tags(unlist(strsplit(x, "\n", fixed = TRUE))), statements)
+}
+
+# JATS keeps the data availability, funding, competing interests and
+# contribution statements in the metadata of <front>. They are written out
+# as sections, as they would appear in a submitted manuscript.
+jats_statements <- function(front) {
+  first <- function(pattern) {
+    m <- regmatches(front, regexpr(pattern, front, perl = TRUE))
+    if (length(m)) squish(strip_tags(m)) else NA_character_
+  }
+  da <- first(paste0("(?s)(?<=<meta-name>Data Availability</meta-name>)\\s*<meta-value>.*?</meta-value>"))
+  if (is.na(da)) {
+    da <- first("(?s)(?<=<title>Data Availability</title>).*?(?=</notes>)")
+  }
+  fund <- first("(?s)<funding-statement>.*?</funding-statement>")
+  coi <- first("(?s)<fn [^>]*fn-type=\"(?:COI-statement|conflict)\"[^>]*>.*?</fn>")
+  if (is.na(coi)) {
+    coi <- first("(?si)<fn(?:\\s[^>]*)?>\\s*<p>\\s*(?:<bold>)?\\s*(?:competing interests?|conflicts? of interests?)\\s*:.*?</fn>")
+  }
+  coi <- sub("^(?:competing interests?|conflicts? of interests?)\\s*:\\s*", "", coi, ignore.case = TRUE, perl = TRUE)
+  # Authors: contributors typed as authors, or untyped ones in a group of
+  # authors; editors and reviewers are left out.
+  authors_only <- gsub("(?s)<contrib-group[^>]*content-type=\"(?:editor|reviewer)[^\"]*\"[^>]*>.*?</contrib-group>",
+                       " ", front, perl = TRUE)
+  contribs <- regmatches(authors_only, gregexpr("(?s)<contrib(?:\\s[^>]*)?>.*?</contrib>", authors_only,
+                                                perl = TRUE))[[1]]
+  contribs <- contribs[!grepl("^<contrib[^>]*contrib-type=\"(?!author)", contribs, perl = TRUE)]
+  credit <- vapply(contribs, function(cb) {
+    roles <- regmatches(cb, gregexpr("(?s)<role[^>]*>.*?</role>", cb, perl = TRUE))[[1]]
+    if (!length(roles)) return(NA_character_)
+    given <- regmatches(cb, regexpr("(?s)<given-names[^>]*>.*?</given-names>", cb, perl = TRUE))
+    sur <- regmatches(cb, regexpr("(?s)<surname[^>]*>.*?</surname>", cb, perl = TRUE))
+    name <- squish(strip_tags(paste(given, sur)))
+    paste0(name, ": ", paste(squish(strip_tags(roles)), collapse = ", "), ".")
+  }, "", USE.NAMES = FALSE)
+  credit <- credit[!is.na(credit)]
+  out <- character()
+  add <- function(heading, text) if (length(text) && !is.na(text[1]) && nzchar(text[1])) out <<- c(out, heading, text)
+  add("Data availability", da)
+  add("Funding", fund)
+  add("Competing interests", coi)
+  if (length(credit)) add("Author contributions", paste(credit, collapse = " "))
+  out
 }
 
 docx_lines <- function(path) {

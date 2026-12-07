@@ -58,6 +58,27 @@ test_that("JATS references come from the ref-list, with their DOI", {
   expect_match(ms$references, "Doe J A study J Test 2020 https://doi.org/10.1/xyz")
 })
 
+test_that("JATS metadata statements are written out as sections", {
+  f <- tempfile(fileext = ".xml")
+  writeLines(c(
+    "<article><front><article-meta><title-group><article-title>T</article-title></title-group>",
+    "<contrib-group><contrib contrib-type=\"author\"><name><surname>Doe</surname><given-names>Ann</given-names></name>",
+    "<role content-type=\"http://credit.niso.org/contributor-roles/methodology/\">Methodology</role>",
+    "<role>Writing - original draft</role></contrib>",
+    "<contrib contrib-type=\"editor\"><name><surname>Ed</surname></name><role>Editor</role></contrib></contrib-group>",
+    "<author-notes><fn fn-type=\"COI-statement\"><p><bold>Competing Interests: </bold>None exist.</p></fn></author-notes>",
+    "<abstract><p>The abstract.</p></abstract>",
+    "<funding-group><funding-statement>Funded by the ERC.</funding-statement></funding-group>",
+    "<custom-meta-group><custom-meta><meta-name>Data Availability</meta-name><meta-value>Data on OSF.</meta-value>",
+    "</custom-meta></custom-meta-group></article-meta></front>",
+    "<body><p>Body text.</p></body>",
+    "<sub-article><body><p>Reviewer comments.</p></body></sub-article></article>"), f)
+  ms <- mc_read(f)
+  expect_equal(ms$lines, c("The abstract.", "Body text.", "Data availability", "Data on OSF.", "Funding",
+                           "Funded by the ERC.", "Competing interests", "None exist.", "Author contributions",
+                           "Ann Doe: Methodology, Writing - original draft."))
+})
+
 test_that("Word files are read paragraph by paragraph", {
   skip_if(!nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip"))), "no zip program")
   dir <- tempfile("docx"); dir.create(file.path(dir, "word"), recursive = TRUE)

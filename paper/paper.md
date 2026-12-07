@@ -125,15 +125,36 @@ software citation principles, lists each author's CRediT roles, flags two
 tortured phrases as signals, and finds one of the two references in
 Crossref while reporting the other, invented one as not found.
 
+# Validation
+
+The package includes a reproducible validation (`validation/validate.R`)
+on a random sample of 100 research articles published in PLOS ONE in 2024,
+read from JATS XML. The reference standard is the structured metadata that
+the publisher deposits, which the checks do not use as such. Every
+article that contained a data availability, funding, competing interests
+or contribution statement had it found (93 of 93 for each). Whether an
+article was funded agreed with the funders tagged in the metadata in 42 of
+45 articles; two of the three disagreements were inconsistencies within
+the metadata. The absence of competing interests was classified correctly
+in 91 of 93 statements, and all 1109 CRediT roles of 241 authors were read
+exactly. No tortured phrase was flagged in any of the 100 articles. Of 100
+real references, verified after removing their DOI, 76 were matched to
+their record; none of 100 fabricated references (real references given the
+title of another one) was. The validation also exposed two ways in which
+PLOS's JATS files differ between years, which the reader now handles.
+
 # Limitations
 
 The checks rely on headings and wording. Statements under unusual headings
 or inside the acknowledgements may be missed, and text extracted from PDF
 files is less reliable than source formats. Reference verification covers
 what Crossref and OpenAlex index, so books, grey literature, recent works
-and non-English sources are often not found. The report is therefore a
-screening aid for people who read the manuscript, not a substitute for
-them.
+and non-English sources are often not found; a quarter of the real
+references in the validation were not matched. The validation covers one
+journal and one year, whose statements come from submission forms, and the
+contribution statements it reads are generated from tagged roles; free
+wording in other journals varies more. The report is therefore a screening
+aid for people who read the manuscript, not a substitute for them.
 
 # AI usage disclosure
 
